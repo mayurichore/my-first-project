@@ -1,0 +1,139 @@
+ <!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <style>
+        #video {
+            display: block;
+        }
+        #captured-image {
+            display: none;
+        }
+    </style>
+    <style>
+    body {
+        margin: 0;
+        padding: 0;
+        /* height: 100vh; */
+        font-family: Arial, sans-serif;
+        /* display: flex; */
+        justify-content: center;
+        align-items: center;
+       background: linear-gradient(135deg, #4a90e2, #50c9c3);
+    }
+
+    form {
+        /* background-color: rgb(219, 202, 202); */
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        width: 600px;
+        max-width: 90%;
+        justify-content: center;
+        align-items: center;
+        margin-left: 23%;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        margin-top: 10%;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 15px;
+    }
+
+    .form-group {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    label {
+        margin-bottom: 5px;
+        /* font-weight: bold; */
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="file"] {
+        padding: 8px 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    button {
+        padding: 10px 15px;
+        margin: 5px 5px 10px 30px;
+        border: none;
+        background-color: #333333;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #333333;
+    }
+
+    #video,
+    #captured-image {
+        display: block;
+        margin: 10px auto;
+    }
+
+    #retake-btn {
+        background-color: #333333;
+        color: #fff;
+    }
+
+    #retake-btn:hover {
+        background-color: #333333;
+    }
+
+    .witness-input {
+        margin-bottom: 10px;
+    }
+</style>
+
+</head>
+<body>
+     
+    <h2>Add New Party</h2>
+    <form action="/party" method="POST" enctype="multipart/form-data" onsubmit="return preparePhotoData()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="party">Party</label>
+          <input type="text" name="party" id="party" required>
+        </div>
+        <div class="form-group">
+           <label for="created_date">Created Date</label>
+           <input type="date" name="created_date" id="created_date" value="{{ current_date }}" required>
+        </div>
+      </div>
+      <div style="margin-left: 30%;margin-top: 20px;">
+         <button type="submit">Submit</button>
+         <button type="submit" ><a href="/" style="color: #fff;">Back</a></button>
+      </div>
+       
+    </form><br><br><br><br><br><br><br><br><br><br>
+</body>
+</html>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <script>
+                alert("{{ messages[0][1] }}");
+            </script>
+        {% endif %}
+    {% endwith %}
+
+
+

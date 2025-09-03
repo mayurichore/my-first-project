@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <style>
+        #video {
+            display: block;
+        }
+        #captured-image {
+            display: none;
+        }
+    </style>
+    <style>
+    body {
+        margin: 0;
+        padding: 0;
+        /* height: 100vh; */
+        font-family: Arial, sans-serif;
+        /* display: flex; */
+        justify-content: center;
+        align-items: center;
+       background: linear-gradient(135deg, #4a90e2, #50c9c3);
+    }
+
+    form {
+        /* background-color: rgb(219, 202, 202); */
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        width: 600px;
+        max-width: 90%;
+        justify-content: center;
+        align-items: center;
+        margin-left: 23%;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 15px;
+    }
+
+    .form-group {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    label {
+        margin-bottom: 5px;
+        /* font-weight: bold; */
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="file"] {
+        padding: 8px 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+     
+    select {
+        padding: 8px 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    button {
+        padding: 10px 15px;
+        margin: 5px 5px 10px 0;
+        border: none;
+        background-color: #333333;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #333333;
+    }
+
+    #video,
+    #captured-image {
+        display: block;
+        margin: 10px auto;
+    }
+
+    #retake-btn {
+        background-color: #333333;
+        color: #fff;
+    }
+
+    #retake-btn:hover {
+        background-color: #333333;
+    }
+
+    .witness-input {
+        margin-bottom: 10px;
+    }
+</style>
+
+</head>
+<body>
+<h2>Register Agreement</h2>
+<form id="agreementForm" method="POST" onsubmit="return addRow(event)">
+  <div class="form-row">
+    <div class="form-group">
+      <label for="agreement_no">Agreement No</label>
+      <input type="text" id="agreement_no" name="agreement_no" value="{{ next_id }}" readonly>
+    </div>
+    <div class="form-group">
+      <label for="party_id">Party</label>
+      <select name="party_id" id="party_id" required>
+        <option value="">-- Select Customer --</option>
+        {% for c in customers %}
+          <option value="{{ c.party_id }}">{{ c.party }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="party_type">Party Type</label>
+      <input type="text" name="party_type" id="party_type" required>
+    </div>
+    <div class="form-group">
+      <label for="party_name">Party Name</label>
+      <input type="text" name="party_name" id="party_name" required>
+    </div>
+  </div>
+  <div class="form-row">
+    
+    <div class="form-group">
+      <label for="file_no">File No</label>
+      <input type="text" name="file_no" id="file_no" required>
+    </div>
+    <div class="form-group">
+      <label for="date">Date</label>
+      <input type="date" name="date" id="date" value="{{ current_date }}" required>
+    </div>
+    <div class="form-group">
+      <label for="time">Time</label>
+      <input type="time" name="time" id="time" value="{{ current_time }}" required>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Capture Photo:</label><br>
+<video id="video" width="320" height="240" autoplay></video><br>
+<button type="button" onclick="takePhoto()" style="margin-left: 35%;width: 20%;">📸 Take Photo</button>
+<button type="button" onclick="retakePhoto()" style="display:none;width: 20%;" id="retake-btn">🔁 Retake</button><br><br>
+
+<img id="captured-image" width="320" height="240" style="display:none;"><br>
+
+<canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+<input type="hidden" name="photo_data" id="photo_data">
+  </div>
+
+
+<div class="form-group">
+  <label>Capture Fingerprint:</label><br>
+  <button type="button" onclick="scanFingerprint()" style="margin-left: 30%;">🖐️ Scan Fingerprint</button><br><br>
+
+  <img id="fingerprint-preview" src="" alt="Fingerprint will appear here" width="200" style="display:none; border:1px solid black;">
+  <input type="hidden" name="fingerprint" id="fingerprint_data">
+</div>
+
+
+
+
+  <button type="submit">➕ Add</button>
+</form>
+
+<hr>
+
+<h3>Agreements Added</h3>
+<table id="agreements-table" border="1" cellpadding="5" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Agreement No.</th>
+      <th>Party</th>
+      <th>Party Id</th>
+      <th>Party Type</th>
+      <th>Party Name</th>
+      <th>File No</th>
+      <th>Date</th>
+      <th>Time</th>
+      <th>photo</th>
+      <th>Fingure Print</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+<br>
+<button type="button" onclick="saveAll()">💾 Save All</button>
+<button type="submit" ><a href="/" style="color: #fff;">Back</a></button>
+
+<script>
+function saveAll() {
+    let rows = document.querySelectorAll("#agreements-table tbody tr");
+    if (rows.length === 0) {
+        alert("⚠️ No data to save!");
+        return;
+    }
+
+    let agreements = [];
+
+    rows.forEach(row => {
+        let cells = row.querySelectorAll("td");
+
+        agreements.push({
+    agreement_no: cells[0].innerText,
+    party: cells[1].innerText,
+    party_id: cells[2].innerText, 
+    party_type: cells[3].innerText,
+    party_name: cells[4].innerText,
+     file_no: cells[5].innerText,
+    date: cells[6].innerText,
+    time: cells[7].innerText,
+    photo: row.querySelector("img").src,  
+    fingerprint: row.querySelector("img").src, // ✅ naam 'photo' rakho, backend se match karega
+    
+});
+
+    });
+
+    // Check the structure of agreements before sending
+    console.log("Sending data:", agreements);  // Log to verify the data
+
+    fetch("/save_all_agreements", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({agreements: agreements})
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "success") {
+            alert("✅ All agreements saved successfully!");
+            location.reload();  // Reload to update the table and next ID
+        } else {
+            alert("❌ Error saving data: " + data.message);
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("⚠️ Something went wrong while saving!");
+    });
+}
+
+</script>
+
+
+<script>
+function addRow(event) {
+    event.preventDefault();
+
+    // Agreement number ko ignore karo, bas TEMP ya blank rakho
+   let agreementNo = document.getElementById("agreement_no").value;
+
+    let partySelect = document.getElementById("party_id");
+    let party = partySelect.selectedOptions[0].text;
+    let partyId = partySelect.value;   // ✅ Yaha se Party ID mil rahi hai
+    // let party = document.getElementById("party_id").selectedOptions[0].text;
+    let fileNo = document.getElementById("file_no").value;
+    let partyType = document.getElementById("party_type").value;
+    let partyName = document.getElementById("party_name").value;
+    let date = document.getElementById("date").value;
+    let time = document.getElementById("time").value;
+    let photoData = document.getElementById("photo_data").value;
+    let fingerprintData = document.getElementById("fingerprint_data").value;  
+
+    if (!photoData) {
+        alert("⚠️ Please capture a photo first!");
+        return false;
+    }
+
+    if (!fingerprintData) {
+        alert("⚠️ Please capture fingerprint first!");
+        return false;
+    }
+
+    let tableBody = document.querySelector("#agreements-table tbody");
+
+    let newRow = document.createElement("tr");
+    newRow.innerHTML = `
+        <td>${agreementNo}</td>
+        <td>${party}</td>
+        <td>${partyId}</td>
+        <td>${partyType}</td>
+        <td>${partyName}</td>
+        <td>${fileNo}</td>
+        <td>${date}</td>
+        <td>${time}</td>
+        <td><img src="${photoData}" width="80" height="60" style="border:1px solid #333; border-radius:5px;"></td>
+        <td><img src="${fingerprintData}" width="80" height="60" style="border:1px solid #333; border-radius:5px;"></td> <!-- ✅ Fingerprint Column -->
+        <td><button type="button" onclick="removeRow(this)">❌ Remove</button></td>
+    `;
+
+    tableBody.appendChild(newRow);
+
+    document.getElementById("agreementForm").reset();
+
+    // Agreement number ko NEXT_ID se increment mat karo
+    // DB khud karega
+
+    document.getElementById("video").style.display = "block";
+    document.getElementById("captured-image").style.display = "none";
+    document.getElementById("retake-btn").style.display = "none";
+    document.getElementById("photo_data").value = "";
+    document.getElementById("fingerprint_data").value = "";
+
+    return false;
+}
+
+function removeRow(btn) {
+    btn.closest("tr").remove();
+}
+</script>
+
+   
+<script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const capturedImage = document.getElementById('captured-image');
+    const photoInput = document.getElementById('photo_data');
+    const retakeBtn = document.getElementById('retake-btn');
+
+    // Start webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+            video.srcObject = stream;
+        })
+        .catch(err => {
+            alert("Webcam error: " + err);
+        });
+
+    function takePhoto() {
+        const context = canvas.getContext('2d');
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const photoData = canvas.toDataURL('image/png');
+        photoInput.value = photoData;
+
+        // Show captured photo, hide camera and show retake
+        capturedImage.src = photoData;
+        capturedImage.style.display = "block";
+        video.style.display = "none";
+        retakeBtn.style.display = "inline-block";
+        alert("Photo captured!");
+    }
+
+    function retakePhoto() {
+        // Show camera, hide photo, clear data
+        capturedImage.style.display = "none";
+        video.style.display = "block";
+        retakeBtn.style.display = "none";
+        photoInput.value = "";
+    }
+
+    function preparePhotoData() {
+        if (!photoInput.value) {
+            alert("Please take a photo before submitting.");
+            return false;
+        }
+        return true;
+    }
+</script>
+
+<script>
+  function scanFingerprint() {
+      // 1️⃣ Pehle EXE run karo
+      fetch("/run_scanner")
+        .then(response => response.text())
+        .then(msg => {
+            console.log("Scanner status:", msg);
+
+            // ✅ Scanner band hone ke baad turant latest fingerprint file fetch karo
+            fetch("/fingerprint/latest")
+              .then(response => response.json())
+              .then(data => {
+                  if (data.file_url) {
+                      // OK press karne ke turant baad image show hoga
+                      document.getElementById("fingerprint-preview").src = data.file_url + "?t=" + new Date().getTime();
+                      document.getElementById("fingerprint-preview").style.display = "block";
+                      document.getElementById("fingerprint_data").value = data.file_url;
+                  } else {
+                      alert("⚠️ No fingerprint found. Please scan again.");
+                  }
+              });
+        });
+  }
+</script>
+
+
+
+
+
+</body>
+</html>
+{% if success_message %}
+<script>
+    alert("{{ success_message }}");
+</script>
+{% endif %}
