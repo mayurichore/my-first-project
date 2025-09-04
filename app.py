@@ -32,8 +32,11 @@ class Agreement(db.Model):
     __tablename__ = 'tb_agreement'
 
      # agreement_no = db.Column(db.Integer, primary_key=True, autoincrement=True)  # 
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)  # unique row id
-    agreement_no = db.Column(db.Integer, nullable=False)  # ye repeat ho sakta hai
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)  
+    agreement_no = db.Column(db.Integer, nullable=False)  
+    agreement_type = db.Column(db.Integer, nullable=False)  
+    agreement_content = db.Column(db.String(100), nullable=False)
+    party = db.Column(db.String(100), nullable=False)
     party_id = db.Column(db.Integer, db.ForeignKey('tb_party.party_id'), nullable=False)
     party = db.Column(db.String(100), nullable=False)
     file_no = db.Column(db.String(100), nullable=False)
@@ -88,6 +91,8 @@ def agreement():
      if request.method == 'POST':
          # Handle form submission
          agreement_no = request.form['agreement_no']
+         agreement_type = request.form['agreement_type']
+         agreement_content = request.form['agreement_content']
          party_id = request.form['party_id']
          party = request.form['party']
          party_type = request.form['party_type']
@@ -101,6 +106,8 @@ def agreement():
          # Save the new agreement to the database (agreement_no is auto-generated)
          new_agreement = Agreement(
              agreement_no=agreement_no,
+             agreement_content=agreement_content,
+             agreement_type=agreement_type,
              party_id=party_id,
              party=party,
              party_type=party_type,
@@ -223,6 +230,8 @@ def save_all_agreements():
 
             new_agreement = Agreement(
                 agreement_no=agr.get("agreement_no"),
+                agreement_type=agr.get("agreement_type"),
+                agreement_content=agr.get("agreement_content"),
                 party_id=agr.get("party_id"),
                 party=agr.get("party"),
                 file_no=agr.get("file_no"),

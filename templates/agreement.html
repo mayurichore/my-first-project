@@ -121,6 +121,17 @@
       <input type="text" id="agreement_no" name="agreement_no" value="{{ next_id }}" readonly>
     </div>
     <div class="form-group">
+      <label for="agreement_type">Agreement Type</label>
+      <input type="text" id="agreement_type" name="agreement_type">
+    </div>
+    <div class="form-group">
+      <label for="agreement_content">Agreement Content</label>
+      <input type="text" id="agreement_content" name="agreement_content">
+    </div>
+    
+  </div>
+  <div class="form-row">
+    <div class="form-group">
       <label for="party_id">Party</label>
       <select name="party_id" id="party_id" required>
         <option value="">-- Select Customer --</option>
@@ -129,8 +140,6 @@
         {% endfor %}
       </select>
     </div>
-  </div>
-  <div class="form-row">
     <div class="form-group">
       <label for="party_type">Party Type</label>
       <input type="text" name="party_type" id="party_type" required>
@@ -160,7 +169,7 @@
     <label>Capture Photo:</label><br>
 <video id="video" width="320" height="240" autoplay></video><br>
 <button type="button" onclick="takePhoto()" style="margin-left: 35%;width: 20%;">📸 Take Photo</button>
-<button type="button" onclick="retakePhoto()" style="display:none;width: 20%;" id="retake-btn">🔁 Retake</button><br><br>
+<button type="button" onclick="retakePhoto()" style="display:none;width: 20%;   " id="retake-btn">🔁 Retake</button><br><br>
 
 <img id="captured-image" width="320" height="240" style="display:none;"><br>
 
@@ -190,6 +199,8 @@
   <thead>
     <tr>
       <th>Agreement No.</th>
+      <th>Agreement Type</th>
+      <th>Agreement Content</th>
       <th>Party</th>
       <th>Party Id</th>
       <th>Party Type</th>
@@ -223,15 +234,17 @@ function saveAll() {
 
         agreements.push({
     agreement_no: cells[0].innerText,
-    party: cells[1].innerText,
-    party_id: cells[2].innerText, 
-    party_type: cells[3].innerText,
-    party_name: cells[4].innerText,
-     file_no: cells[5].innerText,
-    date: cells[6].innerText,
-    time: cells[7].innerText,
-    photo: row.querySelector("img").src,  
-    fingerprint: row.querySelector("img").src, // ✅ naam 'photo' rakho, backend se match karega
+    agreement_type: cells[1].innerText,
+    agreement_content: cells[2].innerText,
+    party: cells[3].innerText,
+    party_id: cells[4].innerText, 
+    party_type: cells[5].innerText,
+    party_name: cells[6].innerText,
+     file_no: cells[7].innerText,
+    date: cells[8].innerText,
+    time: cells[9].innerText,
+    photo: cells[10].querySelector("img").src,        
+    fingerprint: cells[11].querySelector("img").src,  
     
 });
 
@@ -271,7 +284,8 @@ function addRow(event) {
 
     // Agreement number ko ignore karo, bas TEMP ya blank rakho
    let agreementNo = document.getElementById("agreement_no").value;
-
+    let agreementType = document.getElementById("agreement_type").value;
+    let agreementContent = document.getElementById("agreement_content").value;
     let partySelect = document.getElementById("party_id");
     let party = partySelect.selectedOptions[0].text;
     let partyId = partySelect.value;   // ✅ Yaha se Party ID mil rahi hai
@@ -299,6 +313,8 @@ function addRow(event) {
     let newRow = document.createElement("tr");
     newRow.innerHTML = `
         <td>${agreementNo}</td>
+        <td>${agreementType}</td>
+        <td>${agreementContent}</td>
         <td>${party}</td>
         <td>${partyId}</td>
         <td>${partyType}</td>
@@ -322,9 +338,10 @@ function addRow(event) {
     document.getElementById("captured-image").style.display = "none";
     document.getElementById("retake-btn").style.display = "none";
     document.getElementById("photo_data").value = "";
-    document.getElementById("fingerprint_data").value = "";
-
-    return false;
+   // Reset fingerprint image preview after row add
+    document.getElementById("fingerprint-preview").src = "";  // Clear fingerprint preview
+    document.getElementById("fingerprint-preview").style.display = "none";  // Hide fingerprint preview
+    document.getElementById("fingerprint_data").value = "";  // Clear fingerprint hidden input value
 }
 
 function removeRow(btn) {
@@ -382,27 +399,30 @@ function removeRow(btn) {
 
 <script>
   function scanFingerprint() {
-      // 1️⃣ Pehle EXE run karo
-      fetch("/run_scanner")
+    // 1️⃣ Pehle EXE run karo
+    fetch("/run_scanner")
         .then(response => response.text())
         .then(msg => {
             console.log("Scanner status:", msg);
 
             // ✅ Scanner band hone ke baad turant latest fingerprint file fetch karo
             fetch("/fingerprint/latest")
-              .then(response => response.json())
-              .then(data => {
-                  if (data.file_url) {
-                      // OK press karne ke turant baad image show hoga
-                      document.getElementById("fingerprint-preview").src = data.file_url + "?t=" + new Date().getTime();
-                      document.getElementById("fingerprint-preview").style.display = "block";
-                      document.getElementById("fingerprint_data").value = data.file_url;
-                  } else {
-                      alert("⚠️ No fingerprint found. Please scan again.");
-                  }
-              });
+                .then(response => response.json())
+                .then(data => {
+                    if (data.file_url) {
+                        // ✅ Add timestamp to prevent caching
+                        const uniqueFingerprintUrl = data.file_url + "?t=" + new Date().getTime();
+                        document.getElementById("fingerprint-preview").src = uniqueFingerprintUrl;
+                        document.getElementById("fingerprint-preview").style.display = "block";
+                        document.getElementById("fingerprint_data").value = data.file_url; 
+                    } else {
+                        alert("⚠️ No fingerprint found. Please scan again.");
+                    }
+                });
         });
-  }
+}
+
+
 </script>
 
 
